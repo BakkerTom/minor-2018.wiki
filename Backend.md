@@ -28,5 +28,7 @@ end
 ```
 Ik heb in Ruby een crawler geschreven voor attractieparken en achtbanen. Ik kwam erachter dat wanneer je bij de zoekfunctie van RCDB geen zoekterm invult, je alle resultaten terugkrijgt. De zoekresultaten worden weergegeven in een standaard html tabel, wat het zeer eenvoudig maakte om de juiste te data te extracten. De resultaten werden gepagineerd maar hier was vrij eenvoudig overheen te loopen doormiddel van een query parameter in de url.
 
+Om de data uiteindelijk te gebruiken heb ik een REST API gemaakt. Via de api exposeer ik in eerste instantie enkel de ride data. Dit omdat ik in eerste instantie vannuit privacy overwegingen zo min mogelijk informatie van mijn gebruikers wilde opslaan.
 
+Voor hosting gebruikte ik vroeger regelmatig Heroku. Dit maakt het heel eenvoudig om snel een project in de lucht te krijgen, maar het schermt wel een hoop onderdelen van serverbeheer voor je af. Ik wilde dit project als een uitdaging zien om zelf een productie server op te zetten. De applicatie draait nu op een Linode nano-server. Dit is het kleinste pakket wat Linode aanbied, maar bleek voor veel van mijn eisen genoeg te zijn. Op deze vps draait Ubuntu met een puma applicatieserver en NGINX voor dat andere server ding. Aangezien ik op dit moment de enige developer ben, heb ik ervoor gekozen niet te veel tijd te investeren in het opzetten van een continuous deployment strategie. Deployment gaat via capistrano en doe ik handmatig.
 
