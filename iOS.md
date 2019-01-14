@@ -2,6 +2,8 @@ Ik wilde mezelf uitdagen bij het ontwikkelen van de iOS applicatie. De app moest
 
 De eerste stap was het ontwikkelen van de basic flow. Eerst heb ik een app gemaakt waarmee je de logs handmatig kon invoeren. De logs werden opgeslagen d.m.v. Core Data. Daarna heb ik een zoek functionaliteit ontwikkeld. 
 
+# Loggen in de eerste versie
+
 Alamofire is de standaard voor het maken van een netwerk request. Deze library abstraheert een hoop van de complexiteit van het maken van requests. Ik wilde kijken hoe je met de standaard netwerk library een request kon maken. Dit bleek vrij eenvoudig te zijn.
 
 ```swift
@@ -26,3 +28,102 @@ let urlString = "http://programmerenissexy.nl/api/rides"
             }
         }.resume()
 ```
+
+(Hier)[https://github.com/BakkerTom/Parkhop/commit/259ace1c72be40f405f08eadcbb5c955229461e0#diff-1ecd2666dbb16680d9702d65592f5ef0] laat ik zien hoe ik met Core Data heb gewerkt. Ik gebruik het om de logs lokaal op de iPhone op te slaan. Het idee was dat ik in de toekomst deze data ook zou synchroniseren met iCloud, zodat de gebruiker toch de ervaring heeft van een gesynchroniseerd systeem, zonder dat ik daarvoor zelf de architectuur hoef te ontwikkelen.
+
+# Zoekfunctionaliteit
+
+Voor de zoekfunctionaliteit gebruik ik een `UITableView` samen met een `UISearchController`. De implementatie hier van was vrij straightforward. Om te voorkomen dat bij iedere keystroke een nieuwe search request naar mijn backend heb gedaan, throttle ik de requests.
+
+```swift
+extension DiscoverViewController: UISearchResultsUpdating {
+    func updateSearchResults(for searchController: UISearchController) {
+        guard (searchController.searchBar.text?.count)! > 0 else { return }
+        
+        self.searchTask?.cancel()
+        
+        let task = DispatchWorkItem { [weak self] in
+            print("Fired Search")
+            self?.filterContentForSearchText(searchController.searchBar.text!)
+        }
+        
+        self.searchTask = task
+        
+        DispatchQueue.main.asyncAfter(deadline: DispatchTime.now() + 0.5, execute: task)
+    }
+}
+```
+
+Ik heb hiervoor gebruik gemaakt van de `DispatchQueue` en een `DispatchWorkItem`. Hierdoor kan ik de taak cancelen en schedulen in de toekomst.
+
+# Add ride view
+
+Voor het toevoegen van de rides had ik een modal UI ontworpen. Deze was vrij eenvoudig te implementeren als een storyboard view met een `present modally` segue. De standaard animatie is alleen niet wat ik wil. Daarom heb ik een custom transition geimplementeerd.
+
+```swift
+//
+//  ModalAnimator.swift
+//  CoasterCounter
+//
+//  Created by Tom Bakker on 19-09-18.
+//  Copyright © 2018 Tom Bakker. All rights reserved.
+//
+
+import UIKit
+
+class ModalAnimator: NSObject, UIViewControllerAnimatedTransitioning {
+    var presenting = true
+    var originFrame = CGRect.zero
+    
+    private var duration: Double {
+        return presenting ? 0.7 : 0.5
+    }
+    
+    
+    private var toTransFormation: CGAffineTransform {
+        return presenting ? .identity : CGAffineTransform(translationX: 0, y: 500)
+    }
+    
+    private var fromOpacity: CGFloat {
+        return presenting ? 0.0 : 1.0
+    }
+    
+    private var toOpacity: CGFloat {
+        return presenting ? 1.0 : 0.0
+    }
+    
+    func transitionDuration(using transitionContext: UIViewControllerContextTransitioning?) -> TimeInterval {
+        return duration
+    }
+    
+    func animateTransition(using transitionContext: UIViewControllerContextTransitioning) {
+        let containerView = transitionContext.containerView
+        let modalView = presenting ? transitionContext.viewController(forKey: .to) as! NewRideModalViewController : transitionContext.viewController(forKey: .from) as! NewRideModalViewController
+        
+        containerView.addSubview(modalView.view)
+        modalView.backgroundView.alpha = fromOpacity
+        modalView.modalView.transform = presenting ? CGAffineTransform(translationX: 0, y: 500) : modalView.modalView.transform
+        
+        UIView.animate(withDuration: duration, delay: 0.0, usingSpringWithDamping: 0.8, initialSpringVelocity: 0.3, options: .curveEaseInOut, animations: {
+            modalView.backgroundView.alpha = self.toOpacity
+            modalView.modalView.transform = self.toTransFormation
+        }) { _ in
+            transitionContext.completeTransition(true)
+        }
+    }
+    
+}
+
+extension ModalAnimator: UIViewControllerTransitioningDelegate {
+    func animationController(forPresented presented: UIViewController, presenting: UIViewController, source: UIViewController) -> UIViewControllerAnimatedTransitioning? {
+        self.presenting = true
+        return self
+    }
+    
+    func animationController(forDismissed dismissed: UIViewController) -> UIViewControllerAnimatedTransitioning? {
+        self.presenting = false
+        return self
+    }
+}
+```
+
