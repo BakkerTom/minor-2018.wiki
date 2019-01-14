@@ -2,7 +2,9 @@ Als persoonlijke project heb ik het afgelopen semester aan de applicatie Parkhop
 
 De app die ik wilde maken moest een manier hebben om eenvoudig attracties op te zoeken, en deze toe te voegen aan een logboek. Een grote inspiratie hiervoor was de app ‘Letterboxd’, wat naast een sociaal netwerk voor filmliefhebbers ook een manier is om de films die je hebt bekeken bij te houden. 
 
-Source Code
+# Source Code
 - [Hybrid](https://github.com/BakkerTom/parkhop-admin)
 - [Android](https://github.com/BakkerTom/parkhop_android)
 - [iOS](https://github.com/BakkerTom/Parkhop)
+
+# Design files
