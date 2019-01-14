@@ -155,3 +155,6 @@ Ik wilde de card interface ook kunnen dismissen met een gesture. In eerste insta
     }
 ```
 
+# Logging versie 2
+
+Ik heb de app getest in Europapark. Uit deze test bleek dat het overzicht van de journal die ik had ontworpen eigenlijk niet zo interessant was. Daarom heb ik besloten om een andere UI te implementeren die meer was geinspireerd op apps als polar steps. De invalshoek hier was dus meer richten op trips.
