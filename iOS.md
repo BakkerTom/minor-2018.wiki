@@ -127,3 +127,31 @@ extension ModalAnimator: UIViewControllerTransitioningDelegate {
 }
 ```
 
+Ik wilde de card interface ook kunnen dismissen met een gesture. In eerste instantie zou je denken dat je daar voor een `UIGestureRecognizer` zou gebruiken. Maar helaas werkte dit niet als ik zou willen, aangezien ik dan niet de mogelijkheid had om de kaart te bewegen met een gesture. Daarom heb ik een `UIPanGestureRecognizer` gebruikt.
+
+```swift
+ @IBAction func panHandler(_ sender: UIPanGestureRecognizer) {
+        guard let view = sender.view else { return }
+        
+        let translation = sender.translation(in: view)
+        
+        switch sender.state {
+        case .changed:
+            let offset = translation.y < 0 ? -pow(-translation.y, 0.8) : translation.y
+            view.transform = CGAffineTransform(translationX: 0, y: offset)
+        case .ended:
+            let velocity = sender.velocity(in: view)
+            print(translation.y)
+            if velocity.y >= 1500 || translation.y >= 150 {
+                performSegue(withIdentifier: "unwindToDiscoveryView", sender: self)
+            } else {
+                UIView.animate(withDuration: 0.3, delay: 0.0, usingSpringWithDamping: 0.8, initialSpringVelocity: 0.3, options: .curveEaseInOut, animations: {
+                    view.transform = .identity
+                })
+            }
+        default:
+            break
+        }
+    }
+```
+
