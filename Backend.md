@@ -32,3 +32,13 @@ Om de data uiteindelijk te gebruiken heb ik een REST API gemaakt. Via de api exp
 
 Voor hosting gebruikte ik vroeger regelmatig Heroku. Dit maakt het heel eenvoudig om snel een project in de lucht te krijgen, maar het schermt wel een hoop onderdelen van serverbeheer voor je af. Ik wilde dit project als een uitdaging zien om zelf een productie server op te zetten. De applicatie draait nu op een Linode nano-server. Dit is het kleinste pakket wat Linode aanbied, maar bleek voor veel van mijn eisen genoeg te zijn. Op deze vps draait Ubuntu met een puma applicatieserver en NGINX voor dat andere server ding. Aangezien ik op dit moment de enige developer ben, heb ik ervoor gekozen niet te veel tijd te investeren in het opzetten van een continuous deployment strategie. Deployment gaat via capistrano en doe ik handmatig.
 
+Voor het vinden van rides op locatie gebruik ik geocoder.
+
+```ruby
+class Api::Rides::NearestsController < ApiController
+  def index
+    @rides = Ride.near([params[:lat], params[:lon]], 0.1, units: :km)
+  end
+end
+```
+
