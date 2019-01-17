@@ -29,7 +29,7 @@ let urlString = "http://programmerenissexy.nl/api/rides"
         }.resume()
 ```
 
-(Hier)[https://github.com/BakkerTom/Parkhop/commit/259ace1c72be40f405f08eadcbb5c955229461e0#diff-1ecd2666dbb16680d9702d65592f5ef0] laat ik zien hoe ik met Core Data heb gewerkt. Ik gebruik het om de logs lokaal op de iPhone op te slaan. Het idee was dat ik in de toekomst deze data ook zou synchroniseren met iCloud, zodat de gebruiker toch de ervaring heeft van een gesynchroniseerd systeem, zonder dat ik daarvoor zelf de architectuur hoef te ontwikkelen.
+[Hier](https://github.com/BakkerTom/Parkhop/commit/259ace1c72be40f405f08eadcbb5c955229461e0#diff-1ecd2666dbb16680d9702d65592f5ef0) laat ik zien hoe ik met Core Data heb gewerkt. Ik gebruik het om de logs lokaal op de iPhone op te slaan. Het idee was dat ik in de toekomst deze data ook zou synchroniseren met iCloud, zodat de gebruiker toch de ervaring heeft van een gesynchroniseerd systeem, zonder dat ik daarvoor zelf de architectuur hoef te ontwikkelen.
 
 # Zoekfunctionaliteit
 
