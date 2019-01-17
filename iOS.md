@@ -1,6 +1,6 @@
 Ik wilde mezelf uitdagen bij het ontwikkelen van de iOS applicatie. De app moest voor mij een bepaalde standaard aan kwaliteit hebben. Dit hield voornamelijk in dat de UI goed ontworpen en een gevoel van delight moest opwekken. Daarnaast wilde ik mezelf technisch uitdagen door zo min mogelijk third party libraries te gebruiken.
 
-De eerste stap was het ontwikkelen van de basic flow. Eerst heb ik een app gemaakt waarmee je de logs handmatig kon invoeren. De logs werden opgeslagen d.m.v. Core Data. Daarna heb ik een zoek functionaliteit ontwikkeld. 
+De eerste stap was het ontwikkelen van de basic flow. Eerst heb ik een app gemaakt waarmee je de logs handmatig kon invoeren. De logs werden opgeslagen d.m.v. Core Data. Daarna heb ik een zoek functionaliteit ontwikkeld.
 
 # Loggen in de eerste versie
 
@@ -8,25 +8,25 @@ Alamofire is de standaard voor het maken van een netwerk request. Deze library a
 
 ```swift
 let urlString = "http://programmerenissexy.nl/api/rides"
-        guard let url = URL(string: urlString) else { return }
-        
-        URLSession.shared.dataTask(with: url) { (data, response, error) in
-            if error != nil {
-                print(error!.localizedDescription)
-            }
-            
-            guard let data = data else { return }
-            
-            do {
-                let rides = try JSONDecoder().decode([Ride].self, from: data)
-                
-                DispatchQueue.main.async {
-                    completion(rides)
-                }
-            } catch let jsonError {
-                print(jsonError)
-            }
-        }.resume()
+guard let url = URL(string: urlString) else { return }
+
+URLSession.shared.dataTask(with: url) { (data, response, error) in
+    if error != nil {
+        print(error!.localizedDescription)
+    }
+
+    guard let data = data else { return }
+
+    do {
+        let rides = try JSONDecoder().decode([Ride].self, from: data)
+
+        DispatchQueue.main.async {
+            completion(rides)
+        }
+    } catch let jsonError {
+        print(jsonError)
+    }
+}.resume()
 ```
 
 [Hier](https://github.com/BakkerTom/Parkhop/commit/259ace1c72be40f405f08eadcbb5c955229461e0#diff-1ecd2666dbb16680d9702d65592f5ef0) laat ik zien hoe ik met Core Data heb gewerkt. Ik gebruik het om de logs lokaal op de iPhone op te slaan. Het idee was dat ik in de toekomst deze data ook zou synchroniseren met iCloud, zodat de gebruiker toch de ervaring heeft van een gesynchroniseerd systeem, zonder dat ik daarvoor zelf de architectuur hoef te ontwikkelen.
@@ -39,16 +39,16 @@ Voor de zoekfunctionaliteit gebruik ik een `UITableView` samen met een `UISearch
 extension DiscoverViewController: UISearchResultsUpdating {
     func updateSearchResults(for searchController: UISearchController) {
         guard (searchController.searchBar.text?.count)! > 0 else { return }
-        
+
         self.searchTask?.cancel()
-        
+
         let task = DispatchWorkItem { [weak self] in
             print("Fired Search")
             self?.filterContentForSearchText(searchController.searchBar.text!)
         }
-        
+
         self.searchTask = task
-        
+
         DispatchQueue.main.asyncAfter(deadline: DispatchTime.now() + 0.5, execute: task)
     }
 }
@@ -74,36 +74,36 @@ import UIKit
 class ModalAnimator: NSObject, UIViewControllerAnimatedTransitioning {
     var presenting = true
     var originFrame = CGRect.zero
-    
+
     private var duration: Double {
         return presenting ? 0.7 : 0.5
     }
-    
-    
+
+
     private var toTransFormation: CGAffineTransform {
         return presenting ? .identity : CGAffineTransform(translationX: 0, y: 500)
     }
-    
+
     private var fromOpacity: CGFloat {
         return presenting ? 0.0 : 1.0
     }
-    
+
     private var toOpacity: CGFloat {
         return presenting ? 1.0 : 0.0
     }
-    
+
     func transitionDuration(using transitionContext: UIViewControllerContextTransitioning?) -> TimeInterval {
         return duration
     }
-    
+
     func animateTransition(using transitionContext: UIViewControllerContextTransitioning) {
         let containerView = transitionContext.containerView
         let modalView = presenting ? transitionContext.viewController(forKey: .to) as! NewRideModalViewController : transitionContext.viewController(forKey: .from) as! NewRideModalViewController
-        
+
         containerView.addSubview(modalView.view)
         modalView.backgroundView.alpha = fromOpacity
         modalView.modalView.transform = presenting ? CGAffineTransform(translationX: 0, y: 500) : modalView.modalView.transform
-        
+
         UIView.animate(withDuration: duration, delay: 0.0, usingSpringWithDamping: 0.8, initialSpringVelocity: 0.3, options: .curveEaseInOut, animations: {
             modalView.backgroundView.alpha = self.toOpacity
             modalView.modalView.transform = self.toTransFormation
@@ -111,7 +111,7 @@ class ModalAnimator: NSObject, UIViewControllerAnimatedTransitioning {
             transitionContext.completeTransition(true)
         }
     }
-    
+
 }
 
 extension ModalAnimator: UIViewControllerTransitioningDelegate {
@@ -119,7 +119,7 @@ extension ModalAnimator: UIViewControllerTransitioningDelegate {
         self.presenting = true
         return self
     }
-    
+
     func animationController(forDismissed dismissed: UIViewController) -> UIViewControllerAnimatedTransitioning? {
         self.presenting = false
         return self
@@ -132,9 +132,9 @@ Ik wilde de card interface ook kunnen dismissen met een gesture. In eerste insta
 ```swift
  @IBAction func panHandler(_ sender: UIPanGestureRecognizer) {
         guard let view = sender.view else { return }
-        
+
         let translation = sender.translation(in: view)
-        
+
         switch sender.state {
         case .changed:
             let offset = translation.y < 0 ? -pow(-translation.y, 0.8) : translation.y
@@ -158,3 +158,5 @@ Ik wilde de card interface ook kunnen dismissen met een gesture. In eerste insta
 # Logging versie 2
 
 Ik heb de app getest in Europapark. Uit deze test bleek dat het overzicht van de journal die ik had ontworpen eigenlijk niet zo interessant was. Daarom heb ik besloten om een andere UI te implementeren die meer was geinspireerd op apps als polar steps. De invalshoek hier was dus meer richten op trips.
+
+
