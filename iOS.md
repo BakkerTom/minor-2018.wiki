@@ -61,16 +61,6 @@ Ik heb hiervoor gebruik gemaakt van de `DispatchQueue` en een `DispatchWorkItem`
 Voor het toevoegen van de rides had ik een modal UI ontworpen. Deze was vrij eenvoudig te implementeren als een storyboard view met een `present modally` segue. De standaard animatie is alleen niet wat ik wil. Daarom heb ik een custom transition geimplementeerd.
 
 ```swift
-//
-//  ModalAnimator.swift
-//  CoasterCounter
-//
-//  Created by Tom Bakker on 19-09-18.
-//  Copyright © 2018 Tom Bakker. All rights reserved.
-//
-
-import UIKit
-
 class ModalAnimator: NSObject, UIViewControllerAnimatedTransitioning {
     var presenting = true
     var originFrame = CGRect.zero
@@ -158,5 +148,31 @@ Ik wilde de card interface ook kunnen dismissen met een gesture. In eerste insta
 # Logging versie 2
 
 Ik heb de app getest in Europapark. Uit deze test bleek dat het overzicht van de journal die ik had ontworpen eigenlijk niet zo interessant was. Daarom heb ik besloten om een andere UI te implementeren die meer was geinspireerd op apps als polar steps. De invalshoek hier was dus meer richten op trips.
+
+Op dit punt heb ik ook de beslissing gemaakt om Core Data te laten varen en alle data in mijn backend service op te slaan. In het backend wordt de data opgedeeld in trips.
+
+Voor de layout van de trips heb ik een `UICollectionView` gebruikt. Ik heb een pattern gebruikt voor het dequeen van cells, gekoppeld aan het model. Ik vond zelf dat dit de code een stuk duidelijker maakt.
+
+```swift
+// JournalViewController.swift
+func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
+    let trip = trips[indexPath.row]
+    return trip.cellFor(collectionView, at: indexPath)
+}
+
+...
+
+// Trip.swift
+struct Trip: Codable {
+
+    ...
+
+    func cellFor(_ collectionView: UICollectionView, at indexPath: IndexPath) ->  UICollectionViewCell {
+        let cell = collectionView.dequeueReusableCell(withReuseIdentifier: self.reuseIdentifier, for: indexPath) as! TripCollectionViewCell
+        cell.setup(self)
+        return cell
+    }
+}
+```
 
 
