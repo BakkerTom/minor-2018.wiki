@@ -175,4 +175,19 @@ struct Trip: Codable {
 }
 ```
 
+# Location services
+Een van de functies die ik graag wilde implementeren was suggesties gebaseerd op locatie. Het doel was dat de gebruiker een notificatie kreeg wanneer hij/zij in de buurt was van een attractie. Ik ben begonnen met een [ontwerp](https://sketch.cloud/s/mEqnJ/nRxnYqd) in Sketch.
+
+Om de notificatiebar te tonen gebruik ik een `Container View` waarmee ik een View Controller kan embedden binnen een andere View Controller. In de segue zet ik een [reference](https://github.com/BakkerTom/Parkhop/blob/699e87978adbef19d61e454bd52022a35673b27e/Parkhop/Controllers/JournalViewController.swift#L52) naar de `containerview` in de [`NearbyBarViewController`](https://github.com/BakkerTom/Parkhop/blob/master/Parkhop/Controllers/NearbyBarViewController.swift). Hierdoor is de `NearbyBarViewController` verantwoordelijk voor het tonen van zichzelf. Zo blijft de logica encapsulated binnen deze controller.
+
+In de [`NearbyBarViewController`](https://github.com/BakkerTom/Parkhop/blob/master/Parkhop/Controllers/NearbyBarViewController.swift) heb ik een `CLLocationManger` en start ik location updates op een nauwkeurigheid van 10m. Omdat ik de server niet wilde overbelasten met teveel requests, maak ik enkel requests wanneer de gebruiker 50m verplaatst.
+
+```swift
+guard Double((locationManager.location?.distance(from: lastLocation!))!) > 50.0 else {
+    print("location change < 50m")
+    if self.ride == nil { performApiCall(locValue: locValue) }
+    return
+}
+```
+
 
