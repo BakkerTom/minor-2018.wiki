@@ -6,5 +6,3 @@ De app die ik wilde maken moest een manier hebben om eenvoudig attracties op te 
 - [Hybrid](https://github.com/BakkerTom/parkhop-admin)
 - [Android](https://github.com/BakkerTom/parkhop_android)
 - [iOS](https://github.com/BakkerTom/Parkhop)
-
-# Design files
